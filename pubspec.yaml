@@ -1,6 +1,6 @@
 name: just_third_person_kit
 description: "Third-person gameplay for just_game_engine in 3D: a camera-relative character controller with coyote time and jump buffering, an orbit camera turned by look input, pickups, moving platforms, checkpoints and respawns."
-version: 0.2.0-beta.1
+version: 0.2.1-beta.1
 publish_to: none
 homepage: https://engine.justunknown.com/
 
@@ -19,7 +19,7 @@ dependencies:
   # Design-time only: `lib/editor.dart` and `lib/src/editor/` (prefabs with
   # models and lights). The runtime library never imports them, so a
   # release build never reaches the editor — the kits' arrangement.
-  just_editor_core: ^0.1.0
+  just_editor_core: ^0.2.0
 
 dev_dependencies:
   flutter_test:
