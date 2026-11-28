@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-beta.1
+
+### Added
+
+- Through a shift of the world's floating origin, a moving platform's start, a pickup's home, and a hero's spawn point and lowest spawn move with the world: platforms go on between their ends, pickups bob where they were put, and a fall puts the hero back where it should.
+
 ## 0.2.1-beta.1
 
 Requires just_editor_core ^0.2.0 and, in `just_store.json`, just_game_engine_editor ^0.2.0, so it installs beside the editor 0.2.0. Nothing else changes.

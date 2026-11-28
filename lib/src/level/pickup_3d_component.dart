@@ -4,7 +4,7 @@ import 'package:just_game_engine/just_game_engine.dart';
 /// Something to collect: a sensor that, touched by a player, disappears and
 /// counts [value]. It spins (about the up axis, from the way it was placed)
 /// and bobs to be seen, while the game runs.
-class Pickup3DComponent extends Component {
+class Pickup3DComponent extends Component implements ShiftsWithOrigin {
   /// A pickup worth [value].
   Pickup3DComponent({
     this.value = 1,
@@ -30,6 +30,10 @@ class Pickup3DComponent extends Component {
   /// Where it bobs about: where it was when time first moved.
   @internal
   Vector3? home;
+
+  /// The world moved back by [by]: where it bobs about, with it.
+  @override
+  void shiftOrigin(Vector3 by) => home?.sub(by);
 
   /// The way it was placed, which it spins from.
   @internal

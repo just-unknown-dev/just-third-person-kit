@@ -11,7 +11,7 @@ import 'package:just_game_engine/just_game_engine.dart';
 /// `CharacterBody3DComponent` (`package:just_game_engine/just_game_engine_3d.dart`) and an `InputComponent`; the
 /// character does the walking — slopes, steps, platforms — this decides
 /// where to.
-class ThirdPersonControllerComponent extends Component {
+class ThirdPersonControllerComponent extends Component implements ShiftsWithOrigin {
   /// A controller; the defaults suit a person-sized character in metres.
   ThirdPersonControllerComponent({
     this.walkSpeed = 4.5,
@@ -139,6 +139,15 @@ class ThirdPersonControllerComponent extends Component {
   /// Where it is put back after a fall: where it started, or the last
   /// checkpoint reached.
   Vector3? spawnPoint;
+
+  /// The world moved back by [by]: where it respawns, and the lowest spawn,
+  /// with it.
+  @override
+  void shiftOrigin(Vector3 by) {
+    spawnPoint?.sub(by);
+    final lowest = lowestSpawnY;
+    if (lowest != null) lowestSpawnY = lowest - by.y;
+  }
 
   /// The lowest of its spawn points so far, as a height (y, +Y is down):
   /// where it started, or the lowest checkpoint it has reached. [fallLimit]
