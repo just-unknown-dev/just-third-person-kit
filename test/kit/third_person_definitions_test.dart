@@ -68,7 +68,7 @@ void main() {
         'crouchAction',
       ],
       'ThirdPersonCombatComponent': ['punchAction', 'kickAction'],
-      'ThirdPersonCameraComponent': ['zoomAction'],
+      'ThirdPersonCameraComponent': ['zoomAction', 'freeLookAction'],
     };
 
     test('every …Action field is of the input action kind', () {

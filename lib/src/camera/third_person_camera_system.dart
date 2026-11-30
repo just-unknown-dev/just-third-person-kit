@@ -8,6 +8,10 @@ import 'third_person_camera_component.dart';
 /// Turns and zooms [ThirdPersonCameraComponent] cameras from the look and zoom
 /// actions, once per rendered frame, so the view is smooth at any rate.
 ///
+/// While a camera's free look button is held, the look turns the camera
+/// round the character and the way it runs stays put ([heading]); let go,
+/// the camera swings back ([applyFreeLook]).
+///
 /// It runs just before the camera brain ([SystemPriorities.camera] + 1), so
 /// a frame's look is in the view that frame is drawn with. Like the kit's
 /// other systems it stands still while time does (a `deltaTime` of 0:
@@ -27,6 +31,24 @@ class ThirdPersonCameraSystem extends System implements PerFrame {
   /// service, so it exists only while it is used.
   LookInput? get look => _look;
   LookInput? _look;
+
+  /// The yaw a character runs relative to while a camera looks round
+  /// freely, and until it has swung back
+  /// ([ThirdPersonCameraComponent.freeLookYaw]); null otherwise, when it
+  /// runs relative to the camera. The kit's controller reads it
+  /// ([ThirdPersonKit.systems]).
+  double? get heading {
+    // Its look reader lives exactly as long as it is in a world.
+    if (_look == null) return null;
+    for (final entity in entities) {
+      if (!entity.isActive) continue;
+      final yaw = entity
+          .getComponent<ThirdPersonCameraComponent>()!
+          .freeLookYaw;
+      if (yaw != null) return yaw;
+    }
+    return null;
+  }
 
   @override
   int get priority => SystemPriorities.camera + 1;
@@ -68,7 +90,13 @@ class ThirdPersonCameraSystem extends System implements PerFrame {
       if (!entity.isActive) continue;
       final orbit = entity.getComponent<OrbitFollowComponent>()!;
       final camera = entity.getComponent<ThirdPersonCameraComponent>()!;
-      applyLook(orbit, camera, turn);
+      applyFreeLook(
+        orbit,
+        camera,
+        turn,
+        held: actions.tryAction(camera.freeLookAction)?.isPressed ?? false,
+        deltaTime: deltaTime,
+      );
       applyZoom(
         orbit,
         camera,
@@ -90,6 +118,70 @@ class ThirdPersonCameraSystem extends System implements PerFrame {
     final dy = turn.dy * camera.sensitivity * (camera.invertY ? -1 : 1);
     orbit.pitch = (orbit.pitch - dy).clamp(orbit.minPitch, orbit.maxPitch);
   }
+
+  /// [orbit] turned by [turn] as [applyLook] does, with [camera]'s free
+  /// look [held] or not, over [deltaTime] seconds.
+  ///
+  /// When it is first held, where the orbit faces is kept
+  /// ([ThirdPersonCameraComponent.freeLookYaw] and `freeLookPitch`): the
+  /// character runs relative to that, while the turn moves the camera
+  /// alone. Let go, the camera swings back to it the shorter way round
+  /// over [ThirdPersonCameraComponent.freeLookReturn] seconds; a turn
+  /// meanwhile turns both, so the look still steers. Once back, it is
+  /// forgotten and the character runs relative to the camera again.
+  static void applyFreeLook(
+    OrbitFollowComponent orbit,
+    ThirdPersonCameraComponent camera,
+    Offset turn, {
+    required bool held,
+    required double deltaTime,
+  }) {
+    if (held && camera.freeLookYaw == null) {
+      camera
+        ..freeLookYaw = orbit.yaw
+        ..freeLookPitch = orbit.pitch;
+    }
+    final homeYaw = camera.freeLookYaw;
+    if (held || homeYaw == null) {
+      applyLook(orbit, camera, turn);
+      return;
+    }
+    // Swinging back: the look turns where it swings back to as well.
+    final before = (orbit.yaw, orbit.pitch);
+    applyLook(orbit, camera, turn);
+    final yaw = homeYaw + (orbit.yaw - before.$1);
+    final pitch = _between(
+      (camera.freeLookPitch ?? orbit.pitch) + (orbit.pitch - before.$2),
+      orbit.minPitch,
+      orbit.maxPitch,
+    );
+    // The shorter way round: a look may have gone round more than once.
+    var yawGap = (yaw - orbit.yaw + math.pi) % (2 * math.pi) - math.pi;
+    var pitchGap = pitch - orbit.pitch;
+    final k = CameraStage.damp(camera.freeLookReturn, deltaTime);
+    orbit
+      ..yaw += yawGap * k
+      ..pitch += pitchGap * k;
+    yawGap *= 1 - k;
+    pitchGap *= 1 - k;
+    if (yawGap.abs() < 1e-3 && pitchGap.abs() < 1e-3) {
+      // Back: exactly, and the character runs relative to it again.
+      orbit
+        ..yaw += yawGap
+        ..pitch = pitch;
+      camera
+        ..freeLookYaw = null
+        ..freeLookPitch = null;
+    } else {
+      camera
+        ..freeLookYaw = yaw
+        ..freeLookPitch = pitch;
+    }
+  }
+
+  /// [value] kept between [a] and [b], whichever is the lower.
+  static double _between(double value, double a, double b) =>
+      value.clamp(math.min(a, b), math.max(a, b)).toDouble();
 
   /// [orbit] moved in or out over [deltaTime] seconds by [zoom], the zoom
   /// axis (positive moves in), at [camera]'s zoom speed: a share of the

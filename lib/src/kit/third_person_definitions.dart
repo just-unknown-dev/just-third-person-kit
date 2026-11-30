@@ -271,6 +271,20 @@ abstract final class ThirdPersonDefinitions {
         'sensitivity': _num('Sensitivity', '×'),
         'invertY': const FieldHint(label: 'Invert Y'),
         'zoomSpeed': _num('Zoom', '/s'),
+        'freeLookAction': const FieldHint(
+          label: 'Free look',
+          description:
+              'Held, the look turns the camera round the character without '
+              'turning the way it runs.',
+        ),
+        'freeLookReturn': _num(
+          'Free look return',
+          's',
+          step: 0.05,
+          description:
+              'Seconds the camera takes to swing back once the free look '
+              'is let go; 0 is at once.',
+        ),
       },
     ),
     fields: [
@@ -293,6 +307,16 @@ abstract final class ThirdPersonDefinitions {
         'zoomAction',
         (c) => c.zoomAction,
         (c, v) => c.zoomAction = v,
+      ),
+      _action<ThirdPersonCameraComponent>(
+        'freeLookAction',
+        (c) => c.freeLookAction,
+        (c, v) => c.freeLookAction = v,
+      ),
+      _decimal<ThirdPersonCameraComponent>(
+        'freeLookReturn',
+        (c) => c.freeLookReturn,
+        (c, v) => c.freeLookReturn = v,
       ),
     ],
   );

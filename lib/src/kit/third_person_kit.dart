@@ -62,22 +62,28 @@ abstract final class ThirdPersonKit {
 
   /// The kit's systems, moving characters relative to [camera] and turning
   /// cameras with player [player]'s look actions (the shared ones when it
-  /// has none).
+  /// has none). While a camera looks round freely, characters move relative
+  /// to where it faced when that began ([ThirdPersonCameraSystem.heading]).
   static List<System> systems({
     required InputService input,
     required OutputCamera camera,
     int player = 0,
   }) {
     final actions = input.actionsFor(player) ?? input.actions;
+    // Its look reader is made as it joins the world: a list made only to
+    // see what is missing (after a hot reload) leaves nothing listening.
+    final cameras = ThirdPersonCameraSystem(actions: actions);
     return [
       Respawn3DSystem(),
       ThirdPersonCombatSystem(),
-      ThirdPersonControllerSystem(cameraYaw: () => camera.yaw),
+      // Relative to the camera, or, while it looks round freely, to where
+      // it faced when that began.
+      ThirdPersonControllerSystem(
+        cameraYaw: () => cameras.heading ?? camera.yaw,
+      ),
       MovingPlatform3DSystem(),
       Pickup3DSystem(),
-      // Its look reader is made as it joins the world: a list made only to
-      // see what is missing (after a hot reload) leaves nothing listening.
-      ThirdPersonCameraSystem(actions: actions),
+      cameras,
     ];
   }
 
