@@ -2,16 +2,14 @@
 
 ## 0.3.0-beta.1
 
+Requires just_game_engine ^2.1.0, for its floating origin, and just_editor_core ^0.2.0; `just_store.json` asks for just_game_engine ^2.1.0 and just_game_engine_editor ^0.2.0, so it installs beside the editor 0.2.0.
+
 ### Added
 
 - **Free look**: hold the `freeLook` button (`ThirdPersonCameraComponent.freeLookAction`, saved) and the look turns the camera round the character without turning the way it runs. The character keeps running relative to where the camera faced when the free look began. Let go, and the camera swings back the shorter way round over `freeLookReturn` seconds (saved, 0.25 by default); a look made meanwhile still steers. A game whose input asset has no `freeLook` action runs as before.
 - `ThirdPersonCameraSystem.applyFreeLook`, beside `applyLook` and `applyZoom`, and `ThirdPersonCameraSystem.heading`: the yaw characters run relative to while a camera looks round freely. `ThirdPersonKit.systems` hands it to the controller.
 - `ThirdPersonCameraComponent.freeLookYaw` and `freeLookPitch` (run time, not saved): where the camera swings back to.
 - Through a shift of the world's floating origin, a moving platform's start, a pickup's home, and a hero's spawn point and lowest spawn move with the world: platforms go on between their ends, pickups bob where they were put, and a fall puts the hero back where it should.
-
-## 0.2.1-beta.1
-
-Requires just_editor_core ^0.2.0 and, in `just_store.json`, just_game_engine_editor ^0.2.0, so it installs beside the editor 0.2.0. Nothing else changes.
 
 ## 0.2.0-beta.1
 

@@ -15,7 +15,7 @@ dependencies:
     sdk: flutter
   # The engine, and its 3-D physics: the character it moves
   # (CharacterBody3DComponent) and the sensors it listens to.
-  just_game_engine: ^2.0.0
+  just_game_engine: ^2.1.0
   # Design-time only: `lib/editor.dart` and `lib/src/editor/` (prefabs with
   # models and lights). The runtime library never imports them, so a
   # release build never reaches the editor — the kits' arrangement.
