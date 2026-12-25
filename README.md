@@ -2,7 +2,7 @@
 
 Third-person gameplay for `just_game_engine` in 3D, drawn by its 3-D graphics on its 3-D physics (Jolt), both from `package:just_game_engine/just_game_engine_3d.dart`. The app's pubspec builds Jolt with `hooks: user_defines: just_jolt: build: true`.
 
-It runs where the engine's 3-D does: Windows, macOS, Linux, Android and iOS. Not the web, where Flutter GPU and Jolt are not available: a game with `EngineConfig(services: [Physics3D()])` stops at start there.
+It runs where the engine's 3-D does: Windows, macOS, Linux, Android, iOS and the web.
 
 ```dart
 final engine = Engine(config: EngineConfig(
