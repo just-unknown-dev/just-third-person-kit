@@ -123,7 +123,9 @@ class ThirdPersonControllerComponent extends Component implements ShiftsWithOrig
   /// there is room.
   bool isCrouching = false;
 
-  /// The way it faces, radians about the up axis (0 faces +Z).
+  /// The way it faces, radians about the up axis (0 faces +Z): turned
+  /// towards where it runs, and while it stands, the way its transform
+  /// faces (less [facingOffset]).
   double facing = 0;
 
   /// Seconds since it last stood on ground.

@@ -104,6 +104,35 @@ void main() {
       expect(front.x, closeTo(1, 1e-6), reason: 'its front faces +X');
     });
 
+    test(
+      'standing, it faces the way it is placed or turned; a run turns from there',
+      () {
+        final transform = hero.getComponent<TransformComponent>()!;
+        Quaternion facing(double angle) =>
+            Quaternion.axisAngle(Vector3(0, 1, 0), angle + control.facingOffset);
+        // Placed facing +X in the level: no snap round at the first step.
+        transform.setRotation(facing(math.pi / 2));
+        step();
+        expect(control.facing, closeTo(math.pi / 2, 1e-6));
+        input.setVector('move', const Offset(1, 0)); // +X
+        step();
+        expect(control.facing, closeTo(math.pi / 2, 1e-6), reason: 'already that way');
+        // Stopped, then turned to face -X by game code (out of a car).
+        input.setVector('move', Offset.zero);
+        step(frames: 30);
+        transform.setRotation(facing(-math.pi / 2));
+        step();
+        expect(control.facing, closeTo(-math.pi / 2, 1e-6));
+        // Running +Z turns from -X, a step's turn at a time.
+        input.setVector('move', const Offset(0, -1));
+        step();
+        expect(
+          control.facing,
+          closeTo(-math.pi / 2 + control.turnSpeed * _dt, 1e-6),
+        );
+      },
+    );
+
     test('a jump on the ground goes to the character; one per press', () {
       input.pressed.add('jump');
       step();

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1-beta.1
+
+### Fixed
+
+- A character placed turned (a hero in a level, facing down a street) no longer snaps round at its first step. The controller kept its own `facing`, 0 until the character first ran, and turned from there. Now, while it stands, `facing` follows the way its transform faces, so a run turns from the way the character was placed, or turned by game code (stepping out of a car, say).
+
 ## 0.3.0-beta.1
 
 Requires just_game_engine ^2.1.0, for its floating origin, and just_editor_core ^0.2.0; `just_store.json` asks for just_game_engine ^2.1.0 and just_game_engine_editor ^0.2.0, so it installs beside the editor 0.2.0.

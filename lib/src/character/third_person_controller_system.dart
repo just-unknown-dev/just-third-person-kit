@@ -154,9 +154,22 @@ class ThirdPersonControllerSystem extends System {
         c.facing += delta.abs() <= step ? delta : step * delta.sign;
         _turn.setAxisAngle(0, 1, 0, c.facing + c.facingOffset);
         transform.setRotation(_turn);
+      } else {
+        // Standing: it faces the way its transform does (placed turned in
+        // a level, or turned by game code), so its next run turns from
+        // there rather than snapping round from where it last ran.
+        transform.rotationInto(_turn);
+        _turn.rotate(_front..setValues(0, 0, 1));
+        if (_front.x * _front.x + _front.z * _front.z > 1e-12) {
+          c.facing = _wrap(math.atan2(_front.x, _front.z) - c.facingOffset);
+        }
       }
     }
   }
+
+  /// [angle] in -pi to pi.
+  static double _wrap(double angle) =>
+      angle - 2 * math.pi * ((angle + math.pi) / (2 * math.pi)).floorToDouble();
 
   /// Sends [c]'s [character] up, its body [height] tall at the step's
   /// start, and says so.
@@ -244,6 +257,7 @@ class ThirdPersonControllerSystem extends System {
   static final Vector3 _up = Vector3(0, -1, 0);
   static final Quaternion _turn = Quaternion.identity();
   static final Vector3 _head = Vector3.zero();
+  static final Vector3 _front = Vector3.zero();
   Physics3DQueries? _physicsQueries;
 
   /// Queries on the world's 3-D physics, or null without it.
