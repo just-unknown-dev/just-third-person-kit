@@ -4,7 +4,7 @@
     "url": "https://justunknown.com"
   },
   "category": "kits",
-  "description": "A camera-relative character controller with coyote time and jump buffering, an orbit camera turned by look input, pickups, moving platforms, checkpoints and respawns, in 3-D: on Windows, macOS, Linux, Android and iOS (3-D does not run on the web).",
+  "description": "A camera-relative character controller with coyote time and jump buffering, an orbit camera turned by look input, pickups, moving platforms, checkpoints and respawns, in 3-D: on Windows, macOS, Linux, Android and iOS, and in a browser with WebGL 2 from just_game_engine 2.3.0.",
   "editor": {
     "editorOnlyLibraries": [
       "editor.dart",
